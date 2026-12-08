@@ -350,7 +350,7 @@
 
           <div class="card">
             <h3>Flux correcte del sistema</h3>
-            <p class="help">Aquesta pàgina no parla directament amb Odoo. Envia dades a Make mitjançant una funció de Netlify. Make interpreta l’acció i crea el registre corresponent a Odoo.</p>
+            <p class="help">Aquesta pàgina no parla directament amb Odoo. Envia dades a Make mitjançant una funció de Netlify. Make interpreta l'acció i crea el registre corresponent a Odoo.</p>
             <div class="log">Naturvil Gestió → /.netlify/functions/make-proxy → Webhook Make → Odoo
 
 Accions disponibles:
@@ -368,9 +368,9 @@ Accions disponibles:
       <section id="assistant" class="section">
         <div class="card">
           <h3>Ordre intel·ligent</h3>
-          <p class="help">Escriu com parlaries. Make/Claude haurà d’interpretar aquesta ordre i transformar-la en client, factura, pressupost, despesa o tasca.</p>
+          <p class="help">Escriu com parlaries. Make/Claude haurà d'interpretar aquesta ordre i transformar-la en client, factura, pressupost, despesa o tasca.</p>
           <label>Ordre</label>
-          <textarea id="smartCommand" placeholder="Exemple: Fes factura a Comunitat Carme Laforet pel manteniment d’abril, total 430 € IVA inclòs. Deixa-la com a esborrany."></textarea>
+          <textarea id="smartCommand" placeholder="Exemple: Fes factura a Comunitat Carme Laforet pel manteniment d'abril, total 430 € IVA inclòs. Deixa-la com a esborrany."></textarea>
           <div class="row three">
             <div>
               <label>Tipus preferent</label>
@@ -409,7 +409,7 @@ Accions disponibles:
         <div class="grid two">
           <div class="card">
             <h3>Nota de veu</h3>
-            <p class="help">Grava una nota de veu des del navegador. S’enviarà a Make com a fitxer d’àudio en base64. Make haurà de transcriure-la i passar-la a Claude/Odoo.</p>
+            <p class="help">Grava una nota de veu des del navegador. S'enviarà a Make com a fitxer d'àudio en base64. Make haurà de transcriure-la i passar-la a Claude/Odoo.</p>
             <div class="btns">
               <button id="recordBtn" class="btn primary" onclick="toggleRecording()">🎙️ Començar gravació</button>
               <button class="btn ghost" onclick="clearRecording()">Esborrar gravació</button>
@@ -428,11 +428,11 @@ Accions disponibles:
             <p class="help">Com més clar siguis, menys revisions hauràs de fer després.</p>
             <div class="log">Exemples:
 
-“Fes factura a Comunitat Carme Laforet pel manteniment de jardineria del mes d’abril, total 430 euros IVA inclòs.”
+"Fes factura a Comunitat Carme Laforet pel manteniment de jardineria del mes d'abril, total 430 euros IVA inclòs."
 
-“Crea pressupost per Albert d’Alpicat: tanca composite 10,30 metres, accés difícil, formigó pels postes, mà d’obra i retirada de tanca antiga.”
+"Crea pressupost per Albert d'Alpicat: tanca composite 10,30 metres, accés difícil, formigó pels postes, mà d'obra i retirada de tanca antiga."
 
-“Registra despesa de Bioland de 86,40 euros amb IVA per compra de grava decorativa.”</div>
+"Registra despesa de Bioland de 86,40 euros amb IVA per compra de grava decorativa."</div>
           </div>
         </div>
       </section>
@@ -467,7 +467,7 @@ Accions disponibles:
             <div><label>Data factura</label><input id="invoiceDate" type="date" /></div>
             <div><label>IVA</label><select id="invoiceVat"><option value="21">21%</option><option value="10">10%</option><option value="0">0%</option></select></div>
           </div>
-          <label>Descripció general</label><textarea id="invoiceDescription" placeholder="Exemple: Manteniment de jardineria mensual corresponent al mes d’abril."></textarea>
+          <label>Descripció general</label><textarea id="invoiceDescription" placeholder="Exemple: Manteniment de jardineria mensual corresponent al mes d'abril."></textarea>
           <h3 style="margin-top: 18px;">Línies de factura</h3>
           <div id="invoiceLines" class="line-items"></div>
           <div class="btns">
@@ -508,12 +508,12 @@ Accions disponibles:
       <section id="recurring" class="section">
         <div class="card">
           <h3>Nova factura recurrent</h3>
-          <p class="help">Per comunitats, manteniments mensuals, residències o clients fixes. Es guardarà localment i s’enviarà a Make/Odoo.</p>
+          <p class="help">Per comunitats, manteniments mensuals, residències o clients fixes. Es guardarà localment i s'enviarà a Make/Odoo.</p>
           <div class="row three">
             <div>
               <label>Client *</label>
               <div style="position:relative;">
-                <input id="recClient" placeholder="Busca client d’Odoo..." oninput="filterRecClients(this.value)" autocomplete="off" />
+                <input id="recClient" placeholder="Busca client d'Odoo..." oninput="filterRecClients(this.value)" autocomplete="off" />
                 <div id="recClientDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;z-index:100;max-height:200px;overflow-y:auto;"></div>
               </div>
               <input type="hidden" id="recClientId" />
@@ -531,12 +531,12 @@ Accions disponibles:
           <h3 style="margin-top:18px;">Línies de factura</h3>
           <div id="recLines" class="line-items"></div>
           <div class="btns">
-            <button class="btn" onclick="addLine(‘recLines’)">+ Afegir línia</button>
-            <button class="btn ghost" onclick="addLine(‘recLines’,{concept:’Manteniment de jardineria mensual’,qty:1,unit:’mes’,price:355.37})">Exemple manteniment</button>
+            <button class="btn" onclick="addLine('recLines')">+ Afegir línia</button>
+            <button class="btn ghost" onclick="addLine('recLines',{concept:'Manteniment de jardineria mensual',qty:1,unit:'mes',price:355.37})">Exemple manteniment</button>
           </div>
 
           <label style="margin-top:14px;">Notes internes</label>
-          <textarea id="recNotes" placeholder="Exemple: generar com a esborrany i revisar abans d’enviar. Accés pel portal lateral."></textarea>
+          <textarea id="recNotes" placeholder="Exemple: generar com a esborrany i revisar abans d'enviar. Accés pel portal lateral."></textarea>
           <div class="btns">
             <button class="btn primary" onclick="createRecurring()">💾 Desar i enviar recurrència</button>
           </div>
@@ -558,7 +558,7 @@ Accions disponibles:
         <div class="grid two">
           <div class="card">
             <h3>Tiquets i factures de compra</h3>
-            <p class="help">Puja fotos o PDFs. S’enviaran a Make en base64 perquè els pugui llegir amb OCR/IA i crear despesa o factura de proveïdor en esborrany.</p>
+            <p class="help">Puja fotos o PDFs. S'enviaran a Make en base64 perquè els pugui llegir amb OCR/IA i crear despesa o factura de proveïdor en esborrany.</p>
             <label>Proveïdor</label><input id="expenseVendor" placeholder="Bioland, Bellmunt, gasolinera..." />
             <div class="row three">
               <div><label>Data</label><input id="expenseDate" type="date" /></div>
@@ -582,7 +582,7 @@ Accions disponibles:
 
           <div class="card">
             <h3>Criteri recomanat</h3>
-            <p class="help">No tot ha d’anar a inventari. Primer crea despeses esborrany i després ja automatitzarem inventari per materials importants.</p>
+            <p class="help">No tot ha d'anar a inventari. Primer crea despeses esborrany i després ja automatitzarem inventari per materials importants.</p>
             <div class="log">Despesa simple:
 - gasoil
 - restaurant
@@ -620,7 +620,7 @@ Inventari real:
       <section id="settings" class="section">
         <div class="card">
           <h3>Configuració</h3>
-          <p class="help">L’endpoint recomanat és la funció Netlify. No posis claus d’Odoo ni Claude dins aquesta pàgina.</p>
+          <p class="help">L'endpoint recomanat és la funció Netlify. No posis claus d'Odoo ni Claude dins aquesta pàgina.</p>
           <label>Endpoint de connexió</label>
           <input id="endpointInput" value="/.netlify/functions/make-proxy" />
           <div class="row two">
@@ -642,7 +642,7 @@ Inventari real:
       <section id="logs" class="section">
         <div class="card">
           <h3>Registre tècnic</h3>
-          <p class="help">Aquí veuràs què s’envia a Make i la resposta rebuda. És clau per depurar sense perdre temps.</p>
+          <p class="help">Aquí veuràs què s'envia a Make i la resposta rebuda. És clau per depurar sense perdre temps.</p>
           <div class="btns"><button class="btn ghost" onclick="clearLog()">Netejar registre</button></div>
           <div id="logBox" class="log" style="margin-top: 12px;"></div>
         </div>
@@ -674,7 +674,7 @@ Inventari real:
       recurring: ['Factures recurrents', 'Automatització de comunitats i manteniments mensuals.'],
       expenses: ['Tiquets i despeses', 'Digitalització de compres, tiquets i factures de proveïdor.'],
       materials: ['Materials', 'Control de productes, materials i preus habituals.'],
-      settings: [‘Configuració’, "Configuració local de la pàgina. Les claus sensibles no han d’anar aquí."],
+      settings: ['Configuració', "Configuració local de la pàgina. Les claus sensibles no han d'anar aquí."],
       logs: ['Proves i registre', 'Registre tècnic de peticions enviades a Make.'],
     };
 
@@ -688,11 +688,11 @@ Inventari real:
       document.getElementById('endpointInput').value = state.endpoint;
       document.getElementById('endpointLabel').textContent = state.endpoint;
       updateCounters();
-      addLine(‘invoiceLines’, { concept: ‘Manteniment de jardineria mensual’, qty: 1, unit: ‘ud’, price: 355.37 });
-      addLine(‘quoteLines’, { concept: ‘Mà d\’obra jardineria’, qty: 1, unit: ‘h’, price: 28 });
-      addLine(‘recLines’, { concept: ‘Manteniment de jardineria mensual’, qty: 1, unit: ‘mes’, price: 355.37 });
+      addLine('invoiceLines', { concept: 'Manteniment de jardineria mensual', qty: 1, unit: 'ud', price: 355.37 });
+      addLine('quoteLines', { concept: 'Mà d\'obra jardineria', qty: 1, unit: 'h', price: 28 });
+      addLine('recLines', { concept: 'Manteniment de jardineria mensual', qty: 1, unit: 'mes', price: 355.37 });
       renderRecurringList();
-      log(‘Sistema carregat. Endpoint: ‘ + state.endpoint);
+      log('Sistema carregat. Endpoint: ' + state.endpoint);
     });
 
     function go(section) {
@@ -709,7 +709,7 @@ Inventari real:
       localStorage.setItem('naturvil_company', document.getElementById('companyName').value);
       localStorage.setItem('naturvil_defaultVat', document.getElementById('defaultVat').value);
       document.getElementById('endpointLabel').textContent = state.endpoint;
-      toast('Configuració desada', 'La configuració local s’ha actualitzat.');
+      toast('Configuració desada', "La configuració local s'ha actualitzat.");
       log('Configuració desada: ' + state.endpoint);
     }
 
@@ -717,7 +717,7 @@ Inventari real:
       document.getElementById('endpointInput').value = localStorage.getItem('naturvil_endpoint') || '/.netlify/functions/make-proxy';
       document.getElementById('companyName').value = localStorage.getItem('naturvil_company') || 'Naturvil Jardineria i Paisatgisme';
       document.getElementById('defaultVat').value = localStorage.getItem('naturvil_defaultVat') || '21';
-      toast('Configuració carregada', 'S’han carregat les dades locals.');
+      toast('Configuració carregada', "S'han carregat les dades locals.");
     }
 
     function getSettings() {
@@ -791,7 +791,7 @@ Inventari real:
 
     function createInvoice() {
       const client = value('invoiceClient');
-      if (!client) return toast('Falta el client', 'Has d’indicar el client de la factura.');
+      if (!client) return toast('Falta el client', "Has d'indicar el client de la factura.");
       return sendToMake('crear_factura', {
         client,
         date: value('invoiceDate'),
@@ -806,7 +806,7 @@ Inventari real:
 
     function createQuote() {
       const client = value('quoteClient');
-      if (!client) return toast('Falta el client', 'Has d’indicar el client del pressupost.');
+      if (!client) return toast('Falta el client', "Has d'indicar el client del pressupost.");
       return sendToMake('crear_pressupost', {
         client,
         location: value('quoteLocation'),
@@ -817,100 +817,100 @@ Inventari real:
     }
 
     function createRecurring() {
-      const client = value(‘recClient’);
-      if (!client) return toast(‘Falta el client’, ‘Has d\’indicar el client recurrent.’);
-      const lines = getLines(‘recLines’);
-      if (lines.length === 0) return toast(‘Falta alguna línia’, ‘Afegeix almenys una línia de factura.’);
+      const client = value('recClient');
+      if (!client) return toast('Falta el client', 'Has d\'indicar el client recurrent.');
+      const lines = getLines('recLines');
+      if (lines.length === 0) return toast('Falta alguna línia', 'Afegeix almenys una línia de factura.');
 
-      const vat = Number(value(‘recVat’) || 21);
+      const vat = Number(value('recVat') || 21);
       const baseTotal = lines.reduce((sum, l) => sum + (l.quantity * l.price_unit), 0);
       const totalAmbIva = +(baseTotal * (1 + vat / 100)).toFixed(2);
 
       const recData = {
-        id: ‘rec_’ + Date.now(),
+        id: 'rec_' + Date.now(),
         client,
-        client_id: value(‘recClientId’) || null,
+        client_id: value('recClientId') || null,
         vat,
-        frequency: value(‘recFrequency’),
-        invoice_day: Number(value(‘recDay’) || 30),
-        start_date: value(‘recStart’),
-        concept: value(‘recConcept’),
-        category: value(‘recCategory’),
-        notes: value(‘recNotes’),
+        frequency: value('recFrequency'),
+        invoice_day: Number(value('recDay') || 30),
+        start_date: value('recStart'),
+        concept: value('recConcept'),
+        category: value('recCategory'),
+        notes: value('recNotes'),
         lines,
         base_total: +baseTotal.toFixed(2),
         total_iva_inclos: totalAmbIva,
-        status: ‘active’,
+        status: 'active',
         created_at: new Date().toISOString(),
       };
 
       // Desa localment
-      const saved = JSON.parse(localStorage.getItem(‘naturvil_recurrents’) || ‘[]’);
+      const saved = JSON.parse(localStorage.getItem('naturvil_recurrents') || '[]');
       saved.push(recData);
-      localStorage.setItem(‘naturvil_recurrents’, JSON.stringify(saved));
+      localStorage.setItem('naturvil_recurrents', JSON.stringify(saved));
 
       // Envia a Make
-      sendToMake(‘crear_recurrent’, recData).then(() => {
+      sendToMake('crear_recurrent', recData).then(() => {
         renderRecurringList();
-        toast(‘Recurrència desada’, client + ‘ — ‘ + totalAmbIva + ‘ € cada ‘ + freqLabel(recData.frequency));
+        toast('Recurrència desada', client + ' — ' + totalAmbIva + ' € cada ' + freqLabel(recData.frequency));
       });
     }
 
     function freqLabel(f) {
-      return f === ‘monthly’ ? ‘mes’ : f === ‘quarterly’ ? ‘trimestre’ : ‘any’;
+      return f === 'monthly' ? 'mes' : f === 'quarterly' ? 'trimestre' : 'any';
     }
 
     function renderRecurringList() {
-      const container = document.getElementById(‘recurringList’);
-      const saved = JSON.parse(localStorage.getItem(‘naturvil_recurrents’) || ‘[]’);
+      const container = document.getElementById('recurringList');
+      const saved = JSON.parse(localStorage.getItem('naturvil_recurrents') || '[]');
       if (saved.length === 0) {
-        container.innerHTML = ‘<p class="help" style="text-align:center;padding:20px 0;">No hi ha recurrències desades encara.</p>’;
+        container.innerHTML = '<p class="help" style="text-align:center;padding:20px 0;">No hi ha recurrències desades encara.</p>';
         return;
       }
       const rows = saved.map((r, i) => {
-        const base = r.base_total != null ? r.base_total.toFixed(2) : ‘—‘;
-        const total = r.total_iva_inclos != null ? r.total_iva_inclos.toFixed(2) : ‘—‘;
-        const isActive = r.status !== ‘paused’;
-        const freqText = { monthly: ‘Mensual’, quarterly: ‘Trimestral’, yearly: ‘Anual’ }[r.frequency] || r.frequency;
-        const linesText = r.lines ? r.lines.length + ‘ línia’ + (r.lines.length !== 1 ? ‘es’ : ‘’) : ‘’;
-        return `<div class="rec-row ${isActive ? ‘’ : ‘rec-paused’}">
+        const base = r.base_total != null ? r.base_total.toFixed(2) : '—';
+        const total = r.total_iva_inclos != null ? r.total_iva_inclos.toFixed(2) : '—';
+        const isActive = r.status !== 'paused';
+        const freqText = { monthly: 'Mensual', quarterly: 'Trimestral', yearly: 'Anual' }[r.frequency] || r.frequency;
+        const linesText = r.lines ? r.lines.length + ' línia' + (r.lines.length !== 1 ? 'es' : '') : '';
+        return `<div class="rec-row ${isActive ? '' : 'rec-paused'}">
           <div class="rec-info">
             <strong>${escapeHtml(r.client)}</strong>
-            <span class="rec-badge ${isActive ? ‘badge-active’ : ‘badge-paused’}">${isActive ? ‘Activa’ : ‘Pausada’}</span>
+            <span class="rec-badge ${isActive ? 'badge-active' : 'badge-paused'}">${isActive ? 'Activa' : 'Pausada'}</span>
           </div>
           <div class="rec-details">
             <span>📅 Dia ${r.invoice_day} · ${freqText}</span>
             <span>📋 ${linesText}</span>
             <span>💶 Base: ${base} € · Total: <strong>${total} €</strong> (${r.vat}% IVA)</span>
-            <span>🗓️ Inici: ${r.start_date || ‘—‘}</span>
+            <span>🗓️ Inici: ${r.start_date || '—'}</span>
           </div>
           <div class="btns" style="gap:6px;margin-top:8px;">
-            <button class="btn ghost" style="padding:4px 10px;font-size:12px;" onclick="toggleRecStatus(${i})">${isActive ? ‘⏸ Pausar’ : ‘▶ Activar’}</button>
+            <button class="btn ghost" style="padding:4px 10px;font-size:12px;" onclick="toggleRecStatus(${i})">${isActive ? '⏸ Pausar' : '▶ Activar'}</button>
             <button class="btn danger" style="padding:4px 10px;font-size:12px;" onclick="deleteRec(${i})">× Eliminar</button>
           </div>
         </div>`;
-      }).join(‘’);
+      }).join('');
       container.innerHTML = rows;
     }
 
     function toggleRecStatus(idx) {
-      const saved = JSON.parse(localStorage.getItem(‘naturvil_recurrents’) || ‘[]’);
+      const saved = JSON.parse(localStorage.getItem('naturvil_recurrents') || '[]');
       if (!saved[idx]) return;
-      saved[idx].status = saved[idx].status === ‘paused’ ? ‘active’ : ‘paused’;
-      localStorage.setItem(‘naturvil_recurrents’, JSON.stringify(saved));
+      saved[idx].status = saved[idx].status === 'paused' ? 'active' : 'paused';
+      localStorage.setItem('naturvil_recurrents', JSON.stringify(saved));
       renderRecurringList();
-      toast(‘Estat canviat’, saved[idx].client + ‘ ara és ‘ + (saved[idx].status === ‘active’ ? ‘activa’ : ‘pausada’));
+      toast('Estat canviat', saved[idx].client + ' ara és ' + (saved[idx].status === 'active' ? 'activa' : 'pausada'));
     }
 
     function deleteRec(idx) {
-      const saved = JSON.parse(localStorage.getItem(‘naturvil_recurrents’) || ‘[]’);
+      const saved = JSON.parse(localStorage.getItem('naturvil_recurrents') || '[]');
       const rec = saved[idx];
       if (!rec) return;
-      if (!confirm(‘Eliminar la recurrència de ‘ + rec.client + ‘? No es pot desfer.’)) return;
+      if (!confirm('Eliminar la recurrència de ' + rec.client + '? No es pot desfer.')) return;
       saved.splice(idx, 1);
-      localStorage.setItem(‘naturvil_recurrents’, JSON.stringify(saved));
+      localStorage.setItem('naturvil_recurrents', JSON.stringify(saved));
       renderRecurringList();
-      toast(‘Recurrència eliminada’, rec.client);
+      toast('Recurrència eliminada', rec.client);
     }
 
     // Autocomplete clients per recurrents
@@ -918,39 +918,39 @@ Inventari real:
     async function loadRecClients() {
       if (recClientsCache.length > 0) return recClientsCache;
       try {
-        const res = await fetch(‘/.netlify/functions/clients’);
+        const res = await fetch('/.netlify/functions/clients');
         const data = await res.json();
         if (data.ok) recClientsCache = data.clients;
-      } catch(e) { log(‘No s\’han pogut carregar els clients per recurrents: ‘ + e.message); }
+      } catch(e) { log('No s\'han pogut carregar els clients per recurrents: ' + e.message); }
       return recClientsCache;
     }
 
     async function filterRecClients(query) {
-      const dropdown = document.getElementById(‘recClientDropdown’);
-      if (!query || query.length < 2) { dropdown.style.display = ‘none’; return; }
+      const dropdown = document.getElementById('recClientDropdown');
+      if (!query || query.length < 2) { dropdown.style.display = 'none'; return; }
       await loadRecClients();
       const q = query.toLowerCase();
       const matches = recClientsCache.filter(c => c.name.toLowerCase().includes(q)).slice(0, 8);
-      if (matches.length === 0) { dropdown.style.display = ‘none’; return; }
+      if (matches.length === 0) { dropdown.style.display = 'none'; return; }
       dropdown.innerHTML = matches.map(c =>
-        `<div onclick="selectRecClient(${c.id},’${escapeHtml(c.name).replace(/’/g,"\\’")}’,’${escapeHtml(c.city||’’).replace(/’/g,"\\’")}’)"`+
+        `<div onclick="selectRecClient(${c.id},'${escapeHtml(c.name).replace(/'/g,"\\'")}','${escapeHtml(c.city||'').replace(/'/g,"\\'")}')"`+
         ` style="padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--border);" `+
-        `onmouseover="this.style.background=’var(--surface-3)’" onmouseout="this.style.background=’’">`+
-        `${escapeHtml(c.name)}<span style="color:var(--muted);font-size:12px;margin-left:6px;">${escapeHtml(c.city||’’)}</span></div>`
-      ).join(‘’);
-      dropdown.style.display = ‘block’;
+        `onmouseover="this.style.background='var(--surface-3)'" onmouseout="this.style.background=''">`+
+        `${escapeHtml(c.name)}<span style="color:var(--muted);font-size:12px;margin-left:6px;">${escapeHtml(c.city||'')}</span></div>`
+      ).join('');
+      dropdown.style.display = 'block';
     }
 
     function selectRecClient(id, name, city) {
-      document.getElementById(‘recClient’).value = name;
-      document.getElementById(‘recClientId’).value = id;
-      document.getElementById(‘recClientDropdown’).style.display = ‘none’;
+      document.getElementById('recClient').value = name;
+      document.getElementById('recClientId').value = id;
+      document.getElementById('recClientDropdown').style.display = 'none';
     }
 
-    document.addEventListener(‘click’, function(e) {
-      const dd = document.getElementById(‘recClientDropdown’);
-      if (dd && !dd.contains(e.target) && e.target.id !== ‘recClient’) {
-        dd.style.display = ‘none’;
+    document.addEventListener('click', function(e) {
+      const dd = document.getElementById('recClientDropdown');
+      if (dd && !dd.contains(e.target) && e.target.id !== 'recClient') {
+        dd.style.display = 'none';
       }
     });
 
@@ -1014,7 +1014,7 @@ Inventari real:
         document.getElementById('recordBtn').textContent = '⏹️ Aturar gravació';
         document.getElementById('recordBtn').classList.add('recording');
       } catch (error) {
-        toast('No es pot gravar', 'Permet l’accés al micròfon o prova amb Chrome/Edge.');
+        toast('No es pot gravar', "Permet l'accés al micròfon o prova amb Chrome/Edge.");
         log('ERROR MICRO ← ' + error.message);
       }
     }
@@ -1050,7 +1050,7 @@ Inventari real:
       const div = document.createElement('div');
       div.className = 'line-item';
       div.innerHTML = `
-        <div><label>Concepte</label><input class="li-concept" value="${escapeHtml(preset.concept || '')}" placeholder="Mà d’obra, transport, material..." /></div>
+        <div><label>Concepte</label><input class="li-concept" value="${escapeHtml(preset.concept || '')}" placeholder="Mà d'obra, transport, material..." /></div>
         <div><label>Quant.</label><input class="li-qty" type="number" step="0.01" value="${preset.qty || 1}" /></div>
         <div><label>Unitat</label><input class="li-unit" value="${escapeHtml(preset.unit || 'ud')}" /></div>
         <div><label>Preu</label><input class="li-price" type="number" step="0.01" value="${preset.price || 0}" /></div>
@@ -1118,10 +1118,10 @@ Inventari real:
         set('quoteClient', 'Albert'); set('quoteLocation', 'Alpicat'); set('quoteTitle', 'Instal·lació de tanca de composite'); set('quoteIntro', 'Subministrament i instal·lació de tanca de composite amb retirada de tanca existent, formació de fonaments i muntatge complet.');
         document.getElementById('quoteLines').innerHTML = '';
         addLine('quoteLines', { concept: 'Subministrament de material composite i perfileria', qty: 1, unit: 'ud', price: 3900 });
-        addLine(‘quoteLines’, { concept: "Mà d’obra instal·lació i accés difícil", qty: 1, unit: ‘ud’, price: 2800 });
+        addLine('quoteLines', { concept: "Mà d'obra instal·lació i accés difícil", qty: 1, unit: 'ud', price: 2800 });
       }
       if (type === 'smart') {
-        set(‘smartCommand’, "Fes factura a Comunitat Carme Laforet pel manteniment de jardineria del mes d’abril. Total 430 € IVA inclòs. Deixa-la com a esborrany a Odoo.");
+        set('smartCommand', "Fes factura a Comunitat Carme Laforet pel manteniment de jardineria del mes d'abril. Total 430 € IVA inclòs. Deixa-la com a esborrany a Odoo.");
       }
     }
 
