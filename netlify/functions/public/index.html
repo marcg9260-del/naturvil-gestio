@@ -25,6 +25,15 @@
 
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; min-height: 100%; }
+
+    .rec-row { background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:10px; }
+    .rec-row.rec-paused { opacity:0.6; }
+    .rec-info { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+    .rec-info strong { font-size:15px; }
+    .rec-badge { font-size:11px; padding:2px 8px; border-radius:20px; font-weight:600; }
+    .badge-active { background:rgba(96,240,160,0.15); color:var(--success); }
+    .badge-paused { background:rgba(246,200,95,0.15); color:var(--warning); }
+    .rec-details { display:flex; flex-wrap:wrap; gap:8px 18px; font-size:13px; color:var(--muted); }
     body {
       background:
         radial-gradient(circle at top left, rgba(200, 240, 96, 0.10), transparent 32%),
@@ -498,21 +507,50 @@ Accions disponibles:
 
       <section id="recurring" class="section">
         <div class="card">
-          <h3>Factura recurrent</h3>
-          <p class="help">Per comunitats, manteniments mensuals, residències o clients fixes. Make/Odoo haurà de crear o programar la recurrència.</p>
+          <h3>Nova factura recurrent</h3>
+          <p class="help">Per comunitats, manteniments mensuals, residències o clients fixes. Es guardarà localment i s’enviarà a Make/Odoo.</p>
           <div class="row three">
-            <div><label>Client *</label><input id="recClient" placeholder="Comunitat Carme Laforet" /></div>
-            <div><label>Import total IVA inclòs</label><input id="recTotal" type="number" step="0.01" placeholder="430" /></div>
+            <div>
+              <label>Client *</label>
+              <div style="position:relative;">
+                <input id="recClient" placeholder="Busca client d’Odoo..." oninput="filterRecClients(this.value)" autocomplete="off" />
+                <div id="recClientDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;z-index:100;max-height:200px;overflow-y:auto;"></div>
+              </div>
+              <input type="hidden" id="recClientId" />
+            </div>
             <div><label>IVA</label><select id="recVat"><option value="21">21%</option><option value="10">10%</option><option value="0">0%</option></select></div>
+            <div><label>Categoria</label><select id="recCategory"><option value="manteniment">Manteniment</option><option value="comunitat">Comunitat</option><option value="residencia">Residència</option><option value="altres">Altres</option></select></div>
           </div>
           <div class="row three">
             <div><label>Periodicitat</label><select id="recFrequency"><option value="monthly">Mensual</option><option value="quarterly">Trimestral</option><option value="yearly">Anual</option></select></div>
             <div><label>Dia de facturació</label><input id="recDay" type="number" min="1" max="31" value="30" /></div>
             <div><label>Inici</label><input id="recStart" type="date" /></div>
           </div>
-          <label>Concepte</label><input id="recConcept" value="Manteniment de jardineria mensual" />
-          <label>Notes</label><textarea id="recNotes" placeholder="Exemple: generar com a esborrany i revisar abans d’enviar."></textarea>
-          <div class="btns"><button class="btn primary" onclick="createRecurring()">Crear recurrència</button></div>
+          <label>Concepte principal</label><input id="recConcept" value="Manteniment de jardineria mensual" />
+
+          <h3 style="margin-top:18px;">Línies de factura</h3>
+          <div id="recLines" class="line-items"></div>
+          <div class="btns">
+            <button class="btn" onclick="addLine(‘recLines’)">+ Afegir línia</button>
+            <button class="btn ghost" onclick="addLine(‘recLines’,{concept:’Manteniment de jardineria mensual’,qty:1,unit:’mes’,price:355.37})">Exemple manteniment</button>
+          </div>
+
+          <label style="margin-top:14px;">Notes internes</label>
+          <textarea id="recNotes" placeholder="Exemple: generar com a esborrany i revisar abans d’enviar. Accés pel portal lateral."></textarea>
+          <div class="btns">
+            <button class="btn primary" onclick="createRecurring()">💾 Desar i enviar recurrència</button>
+          </div>
+        </div>
+
+        <!-- Llista de recurrents actives -->
+        <div class="card" style="margin-top:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <h3 style="margin:0;">Recurrents actives</h3>
+            <button class="btn ghost" onclick="renderRecurringList()" style="padding:4px 12px;font-size:12px;">↻ Actualitzar</button>
+          </div>
+          <div id="recurringList">
+            <p class="help" style="text-align:center;padding:20px 0;">No hi ha recurrències desades encara.</p>
+          </div>
         </div>
       </section>
 
@@ -650,9 +688,11 @@ Inventari real:
       document.getElementById('endpointInput').value = state.endpoint;
       document.getElementById('endpointLabel').textContent = state.endpoint;
       updateCounters();
-      addLine('invoiceLines', { concept: 'Manteniment de jardineria mensual', qty: 1, unit: 'ud', price: 355.37 });
-      addLine('quoteLines', { concept: 'Mà d’obra jardineria', qty: 1, unit: 'h', price: 28 });
-      log('Sistema carregat. Endpoint: ' + state.endpoint);
+      addLine(‘invoiceLines’, { concept: ‘Manteniment de jardineria mensual’, qty: 1, unit: ‘ud’, price: 355.37 });
+      addLine(‘quoteLines’, { concept: ‘Mà d\’obra jardineria’, qty: 1, unit: ‘h’, price: 28 });
+      addLine(‘recLines’, { concept: ‘Manteniment de jardineria mensual’, qty: 1, unit: ‘mes’, price: 355.37 });
+      renderRecurringList();
+      log(‘Sistema carregat. Endpoint: ‘ + state.endpoint);
     });
 
     function go(section) {
@@ -777,19 +817,142 @@ Inventari real:
     }
 
     function createRecurring() {
-      const client = value('recClient');
-      if (!client) return toast('Falta el client', 'Has d’indicar el client recurrent.');
-      return sendToMake('crear_recurrent', {
+      const client = value(‘recClient’);
+      if (!client) return toast(‘Falta el client’, ‘Has d\’indicar el client recurrent.’);
+      const lines = getLines(‘recLines’);
+      if (lines.length === 0) return toast(‘Falta alguna línia’, ‘Afegeix almenys una línia de factura.’);
+
+      const vat = Number(value(‘recVat’) || 21);
+      const baseTotal = lines.reduce((sum, l) => sum + (l.quantity * l.price_unit), 0);
+      const totalAmbIva = +(baseTotal * (1 + vat / 100)).toFixed(2);
+
+      const recData = {
+        id: ‘rec_’ + Date.now(),
         client,
-        total_iva_inclos: numeric('recTotal'),
-        vat: Number(value('recVat') || 21),
-        frequency: value('recFrequency'),
-        invoice_day: Number(value('recDay') || 30),
-        start_date: value('recStart'),
-        concept: value('recConcept'),
-        notes: value('recNotes'),
+        client_id: value(‘recClientId’) || null,
+        vat,
+        frequency: value(‘recFrequency’),
+        invoice_day: Number(value(‘recDay’) || 30),
+        start_date: value(‘recStart’),
+        concept: value(‘recConcept’),
+        category: value(‘recCategory’),
+        notes: value(‘recNotes’),
+        lines,
+        base_total: +baseTotal.toFixed(2),
+        total_iva_inclos: totalAmbIva,
+        status: ‘active’,
+        created_at: new Date().toISOString(),
+      };
+
+      // Desa localment
+      const saved = JSON.parse(localStorage.getItem(‘naturvil_recurrents’) || ‘[]’);
+      saved.push(recData);
+      localStorage.setItem(‘naturvil_recurrents’, JSON.stringify(saved));
+
+      // Envia a Make
+      sendToMake(‘crear_recurrent’, recData).then(() => {
+        renderRecurringList();
+        toast(‘Recurrència desada’, client + ‘ — ‘ + totalAmbIva + ‘ € cada ‘ + freqLabel(recData.frequency));
       });
     }
+
+    function freqLabel(f) {
+      return f === ‘monthly’ ? ‘mes’ : f === ‘quarterly’ ? ‘trimestre’ : ‘any’;
+    }
+
+    function renderRecurringList() {
+      const container = document.getElementById(‘recurringList’);
+      const saved = JSON.parse(localStorage.getItem(‘naturvil_recurrents’) || ‘[]’);
+      if (saved.length === 0) {
+        container.innerHTML = ‘<p class="help" style="text-align:center;padding:20px 0;">No hi ha recurrències desades encara.</p>’;
+        return;
+      }
+      const rows = saved.map((r, i) => {
+        const base = r.base_total != null ? r.base_total.toFixed(2) : ‘—‘;
+        const total = r.total_iva_inclos != null ? r.total_iva_inclos.toFixed(2) : ‘—‘;
+        const isActive = r.status !== ‘paused’;
+        const freqText = { monthly: ‘Mensual’, quarterly: ‘Trimestral’, yearly: ‘Anual’ }[r.frequency] || r.frequency;
+        const linesText = r.lines ? r.lines.length + ‘ línia’ + (r.lines.length !== 1 ? ‘es’ : ‘’) : ‘’;
+        return `<div class="rec-row ${isActive ? ‘’ : ‘rec-paused’}">
+          <div class="rec-info">
+            <strong>${escapeHtml(r.client)}</strong>
+            <span class="rec-badge ${isActive ? ‘badge-active’ : ‘badge-paused’}">${isActive ? ‘Activa’ : ‘Pausada’}</span>
+          </div>
+          <div class="rec-details">
+            <span>📅 Dia ${r.invoice_day} · ${freqText}</span>
+            <span>📋 ${linesText}</span>
+            <span>💶 Base: ${base} € · Total: <strong>${total} €</strong> (${r.vat}% IVA)</span>
+            <span>🗓️ Inici: ${r.start_date || ‘—‘}</span>
+          </div>
+          <div class="btns" style="gap:6px;margin-top:8px;">
+            <button class="btn ghost" style="padding:4px 10px;font-size:12px;" onclick="toggleRecStatus(${i})">${isActive ? ‘⏸ Pausar’ : ‘▶ Activar’}</button>
+            <button class="btn danger" style="padding:4px 10px;font-size:12px;" onclick="deleteRec(${i})">× Eliminar</button>
+          </div>
+        </div>`;
+      }).join(‘’);
+      container.innerHTML = rows;
+    }
+
+    function toggleRecStatus(idx) {
+      const saved = JSON.parse(localStorage.getItem(‘naturvil_recurrents’) || ‘[]’);
+      if (!saved[idx]) return;
+      saved[idx].status = saved[idx].status === ‘paused’ ? ‘active’ : ‘paused’;
+      localStorage.setItem(‘naturvil_recurrents’, JSON.stringify(saved));
+      renderRecurringList();
+      toast(‘Estat canviat’, saved[idx].client + ‘ ara és ‘ + (saved[idx].status === ‘active’ ? ‘activa’ : ‘pausada’));
+    }
+
+    function deleteRec(idx) {
+      const saved = JSON.parse(localStorage.getItem(‘naturvil_recurrents’) || ‘[]’);
+      const rec = saved[idx];
+      if (!rec) return;
+      if (!confirm(‘Eliminar la recurrència de ‘ + rec.client + ‘? No es pot desfer.’)) return;
+      saved.splice(idx, 1);
+      localStorage.setItem(‘naturvil_recurrents’, JSON.stringify(saved));
+      renderRecurringList();
+      toast(‘Recurrència eliminada’, rec.client);
+    }
+
+    // Autocomplete clients per recurrents
+    let recClientsCache = [];
+    async function loadRecClients() {
+      if (recClientsCache.length > 0) return recClientsCache;
+      try {
+        const res = await fetch(‘/.netlify/functions/clients’);
+        const data = await res.json();
+        if (data.ok) recClientsCache = data.clients;
+      } catch(e) { log(‘No s\’han pogut carregar els clients per recurrents: ‘ + e.message); }
+      return recClientsCache;
+    }
+
+    async function filterRecClients(query) {
+      const dropdown = document.getElementById(‘recClientDropdown’);
+      if (!query || query.length < 2) { dropdown.style.display = ‘none’; return; }
+      await loadRecClients();
+      const q = query.toLowerCase();
+      const matches = recClientsCache.filter(c => c.name.toLowerCase().includes(q)).slice(0, 8);
+      if (matches.length === 0) { dropdown.style.display = ‘none’; return; }
+      dropdown.innerHTML = matches.map(c =>
+        `<div onclick="selectRecClient(${c.id},’${escapeHtml(c.name).replace(/’/g,"\\’")}’,’${escapeHtml(c.city||’’).replace(/’/g,"\\’")}’)"`+
+        ` style="padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--border);" `+
+        `onmouseover="this.style.background=’var(--surface-3)’" onmouseout="this.style.background=’’">`+
+        `${escapeHtml(c.name)}<span style="color:var(--muted);font-size:12px;margin-left:6px;">${escapeHtml(c.city||’’)}</span></div>`
+      ).join(‘’);
+      dropdown.style.display = ‘block’;
+    }
+
+    function selectRecClient(id, name, city) {
+      document.getElementById(‘recClient’).value = name;
+      document.getElementById(‘recClientId’).value = id;
+      document.getElementById(‘recClientDropdown’).style.display = ‘none’;
+    }
+
+    document.addEventListener(‘click’, function(e) {
+      const dd = document.getElementById(‘recClientDropdown’);
+      if (dd && !dd.contains(e.target) && e.target.id !== ‘recClient’) {
+        dd.style.display = ‘none’;
+      }
+    });
 
     async function createExpense() {
       const files = await filesToBase64('expenseFiles');
