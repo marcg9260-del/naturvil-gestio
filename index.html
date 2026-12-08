@@ -915,8 +915,7 @@ function actualitzarDesplegablesProductes() {
       option.value = p.id;
       option.dataset.price = p.list_price || 0;
       option.dataset.name = p.name || '';
-      option.textContent = `${p.name} · $
-        {p.list_price || 0}€`;
+      option.textContent = `${p.name} · ${p.list_price || 0}€`;
       select.appendChild(option);
     });
   });
@@ -1104,7 +1103,7 @@ async function carregarProductesOdoo() {
       return;
     }
 
-   state.products = data.products || data.productes || data.result || (Array.isArray(data) ? data : []);
+    state.products = data.productes || data.products || data.result || (Array.isArray(data) ? data : []);
     actualitzarDesplegablesProductes();
     console.log('Productes carregats:', state.products.length);
 
