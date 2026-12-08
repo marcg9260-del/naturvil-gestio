@@ -1,84 +1,94 @@
 export default async (req, context) => {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', {
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type',
+      }
+    });
+  }
+
+  const API_KEY = '2806956948a18b1b6b34c83c7608c3560d105743';
+  const ODOO_URL = 'https://naturvil.odoo.com';
+
   try {
-    const ODOO_URL = process.env.odoo_url;
-    const ODOO_DB = process.env.odoo_db;
-    const ODOO_USER = process.env.odoo_user;
-    const ODOO_KEY = process.env.odoo_api_key;
-
-    const authRes = await fetch(`${ODOO_URL}/jsonrpc`, {
+    // Step 1: authenticate
+    const authRes = await fetch(`${ODOO_URL}/web/session/authenticate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         jsonrpc: '2.0',
         method: 'call',
+        id: 1,
         params: {
-          service: 'common',
-          method: 'authenticate',
-          args: [ODOO_DB, ODOO_USER, ODOO_KEY, {}]
-        },
-        id: Date.now()
+          db: 'naturvil',
+          login: 'marcgarvil@hotmail.com',
+          password: API_KEY
+        }
       })
     });
 
+    const setCookie = authRes.headers.get('set-cookie');
     const authData = await authRes.json();
-    const uid = authData.result;
 
-    if (!uid) {
-  throw new Error(JSON.stringify({
-    error: 'Auth fallida',
-    odoo_url: ODOO_URL,
-    odoo_db: ODOO_DB,
-    odoo_user: ODOO_USER,
-    te_api_key: !!ODOO_KEY,
-    mida_api_key: ODOO_KEY ? ODOO_KEY.length : 0,
-    resposta_odoo: authData
-  }));
-}
+    if (!authData.result || !authData.result.uid) {
+      throw new Error('Auth fallida: ' + JSON.stringify(authData.error));
+    }
 
-    const res = await fetch(`${ODOO_URL}/jsonrpc`, {
+    let sessionCookie = '';
+    if (setCookie) {
+      const match = setCookie.match(/session_id=([^;]+)/);
+      if (match) sessionCookie = `session_id=${match[1]}`;
+    }
+
+    // Step 2: get products
+    const dataRes = await fetch(`${ODOO_URL}/web/dataset/call_kw`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(sessionCookie ? { Cookie: sessionCookie } : {})
+      },
       body: JSON.stringify({
         jsonrpc: '2.0',
         method: 'call',
+        id: 2,
         params: {
-          service: 'object',
-          method: 'execute_kw',
-          args: [
-            ODOO_DB,
-            uid,
-            ODOO_KEY,
-            'product.product',
-            'search_read',
-            [[['sale_ok', '=', true]]],
-            {
-              fields: ['id', 'name', 'list_price', 'default_code', 'type'],
-              limit: 200,
-              order: 'name asc'
-            }
-          ]
-        },
-        id: Date.now()
+          model: 'product.product',
+          method: 'search_read',
+          args: [[['sale_ok', '=', true], ['active', '=', true]]],
+          kwargs: {
+            fields: ['id', 'name', 'list_price', 'uom_id'],
+            limit: 300,
+            context: { allowed_company_ids: [1] }
+          }
+        }
       })
     });
 
-    const data = await res.json();
+    const data = await dataRes.json();
 
-    return new Response(JSON.stringify({
-      ok: true,
-      products: data.result || []
-    }), {
+    if (data.error) {
+      throw new Error(data.error.data?.message || data.error.message);
+    }
+
+    return new Response(JSON.stringify({ ok: true, productes: data.result || [] }), {
       status: 200,
-      headers: { 'Content-Type': 'application/json' }
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Content-Type': 'application/json'
+      }
     });
 
   } catch (err) {
-    return new Response(JSON.stringify({
-      ok: false,
-      error: err.message
-    }), {
+    return new Response(JSON.stringify({ ok: false, error: err.message }), {
       status: 500,
-      headers: { 'Content-Type': 'application/json' }
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Content-Type': 'application/json'
+      }
     });
   }
 };
+
+export const config = { path: '/api/productes' };
