@@ -674,7 +674,7 @@ Inventari real:
       recurring: ['Factures recurrents', 'Automatització de comunitats i manteniments mensuals.'],
       expenses: ['Tiquets i despeses', 'Digitalització de compres, tiquets i factures de proveïdor.'],
       materials: ['Materials', 'Control de productes, materials i preus habituals.'],
-      settings: ['Configuració', 'Configuració local de la pàgina. Les claus sensibles no han d’anar aquí.'],
+      settings: [‘Configuració’, "Configuració local de la pàgina. Les claus sensibles no han d’anar aquí."],
       logs: ['Proves i registre', 'Registre tècnic de peticions enviades a Make.'],
     };
 
@@ -1118,10 +1118,10 @@ Inventari real:
         set('quoteClient', 'Albert'); set('quoteLocation', 'Alpicat'); set('quoteTitle', 'Instal·lació de tanca de composite'); set('quoteIntro', 'Subministrament i instal·lació de tanca de composite amb retirada de tanca existent, formació de fonaments i muntatge complet.');
         document.getElementById('quoteLines').innerHTML = '';
         addLine('quoteLines', { concept: 'Subministrament de material composite i perfileria', qty: 1, unit: 'ud', price: 3900 });
-        addLine('quoteLines', { concept: 'Mà d’obra instal·lació i accés difícil', qty: 1, unit: 'ud', price: 2800 });
+        addLine(‘quoteLines’, { concept: "Mà d’obra instal·lació i accés difícil", qty: 1, unit: ‘ud’, price: 2800 });
       }
       if (type === 'smart') {
-        set('smartCommand', 'Fes factura a Comunitat Carme Laforet pel manteniment de jardineria del mes d’abril. Total 430 € IVA inclòs. Deixa-la com a esborrany a Odoo.');
+        set(‘smartCommand’, "Fes factura a Comunitat Carme Laforet pel manteniment de jardineria del mes d’abril. Total 430 € IVA inclòs. Deixa-la com a esborrany a Odoo.");
       }
     }
 
