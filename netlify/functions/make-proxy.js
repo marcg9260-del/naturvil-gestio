@@ -2,16 +2,16 @@ const MAKE_WEBHOOK_URL = "https://hook.eu1.make.com/pw8mbn4mo9e202gfv7pymhehuvww
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
-exports.handler = async function (event) {
+exports.handler = async function(event) {
   if (event.httpMethod === "OPTIONS") {
     return {
       statusCode: 200,
       headers: corsHeaders,
-      body: "OK",
+      body: "ok",
     };
   }
 
