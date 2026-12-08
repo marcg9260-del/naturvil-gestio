@@ -1,16 +1,16 @@
-export default async (req, context) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', {
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type',
-      }
-    });
-  }
+const ODOO_URL = 'https://naturvil.odoo.com';
+const API_KEY = '2806956948a18b1b6b34c83c7608c3560d105743';
 
-  const API_KEY = '2806956948a18b1b6b34c83c7608c3560d105743';
-  const ODOO_URL = 'https://naturvil.odoo.com';
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+
+exports.handler = async function(event) {
+  if (event.httpMethod === 'OPTIONS') {
+    return { statusCode: 200, headers: corsHeaders, body: 'ok' };
+  }
 
   try {
     // Step 1: authenticate
@@ -21,11 +21,7 @@ export default async (req, context) => {
         jsonrpc: '2.0',
         method: 'call',
         id: 1,
-        params: {
-          db: 'naturvil',
-          login: 'marcgarvil@hotmail.com',
-          password: API_KEY
-        }
+        params: { db: 'naturvil', login: 'marcgarvil@hotmail.com', password: API_KEY }
       })
     });
 
@@ -72,23 +68,17 @@ export default async (req, context) => {
       throw new Error(data.error.data?.message || data.error.message);
     }
 
-    return new Response(JSON.stringify({ ok: true, productes: data.result || [] }), {
-      status: 200,
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json'
-      }
-    });
+    return {
+      statusCode: 200,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ok: true, productes: data.result || [] })
+    };
 
   } catch (err) {
-    return new Response(JSON.stringify({ ok: false, error: err.message }), {
-      status: 500,
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json'
-      }
-    });
+    return {
+      statusCode: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ok: false, error: err.message })
+    };
   }
 };
-
-export const config = { path: '/api/productes' };
