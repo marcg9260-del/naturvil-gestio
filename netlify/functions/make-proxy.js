@@ -1,4 +1,4 @@
-const MAKE_WEBHOOK_URL = "https://hook.eu1.make.com/pw8mbn4mo9e202gfv7pymhehuvwwups8";
+const MAKE_WEBHOOK_URL = "https://hook.eu1.make.com/l4s5upe6u4air211dtylehqour4chjj1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
