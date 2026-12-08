@@ -1,5 +1,5 @@
 const ODOO_URL = 'https://naturvil.odoo.com';
-const API_KEY = 'b5f7af22bc3d250e01d5110bc5ba1b53f1a36e47';
+const API_KEY = 'naturmarc';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
