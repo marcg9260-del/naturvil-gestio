@@ -285,7 +285,17 @@
       .grid.two, .grid.three, .row, .row.three, .row.four { grid-template-columns: 1fr; }
       .line-item { grid-template-columns: 1fr; }
     }
-  </style>
+      .prod-dd { display:none; position:absolute; left:0; right:0; top:100%; z-index:50; max-height:240px; overflow:auto; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow); }
+    .prod-opt { display:flex; justify-content:space-between; gap:12px; padding:9px 12px; cursor:pointer; border-bottom:1px solid var(--border); }
+    .prod-opt:hover { background:var(--surface-3); }
+    .prod-price { color:var(--muted); font-size:12px; white-space:nowrap; }
+    .acc-table { width:100%; border-collapse:collapse; font-size:14px; }
+    .acc-table th, .acc-table td { padding:8px 10px; text-align:right; border-bottom:1px solid var(--border); }
+    .acc-table th:first-child, .acc-table td:first-child { text-align:left; }
+    .acc-table th { color:var(--muted); font-weight:600; }
+    .acc-neg { color:var(--danger); }
+    .acc-late { color:var(--danger); font-weight:600; }
+</style>
 </head>
 <body>
   <div class="app">
@@ -308,6 +318,7 @@
       <button class="nav-btn" data-section="invoices"><span class="nav-icon">🧾</span>Factures</button>
       <button class="nav-btn" data-section="quotes"><span class="nav-icon">📄</span>Pressupostos</button>
       <button class="nav-btn" data-section="recurring"><span class="nav-icon">🔁</span>Recurrents</button>
+      <button class="nav-btn" data-section="accounting"><span class="nav-icon">💶</span>Ingressos i despeses</button>
       <button class="nav-btn" data-section="expenses"><span class="nav-icon">📸</span>Tiquets i despeses</button>
 
       <div class="nav-title">Control</div>
@@ -554,6 +565,35 @@ Accions disponibles:
         </div>
       </section>
 
+      <section id="accounting" class="section">
+        <div class="card">
+          <div class="grid three">
+            <div><label>Any</label><select id="accYear" onchange="loadAccounting()"></select></div>
+            <div><label>Període</label><select id="accPeriod" onchange="renderAccounting()">
+              <option value="0">Any complet</option><option value="1">1T (gen-mar)</option><option value="2">2T (abr-jun)</option><option value="3">3T (jul-set)</option><option value="4">4T (oct-des)</option></select></div>
+            <div class="btns" style="align-items:flex-end;"><button class="btn primary" onclick="loadAccounting()">Actualitza</button><button class="btn ghost" onclick="exportAccountingCsv()">Descarrega CSV per al gestor</button></div>
+          </div>
+          <p class="help" id="accStatus">Carregant dades d'Odoo...</p>
+        </div>
+        <div class="grid three" style="margin-top:16px;">
+          <div class="card metric"><strong id="accIncome">—</strong><span>ingressos (base)</span></div>
+          <div class="card metric"><strong id="accExpense">—</strong><span>despeses (base)</span></div>
+          <div class="card metric"><strong id="accResult">—</strong><span>resultat (ingressos - despeses)</span></div>
+        </div>
+        <div class="grid three" style="margin-top:16px;">
+          <div class="card metric"><strong id="accVatOut">—</strong><span>IVA repercutit (cobrat)</span></div>
+          <div class="card metric"><strong id="accVatIn">—</strong><span>IVA suportat (pagat)</span></div>
+          <div class="card metric"><strong id="accVatNet">—</strong><span>IVA a ingressar (303)</span></div>
+        </div>
+        <div class="grid three" style="margin-top:16px;">
+          <div class="card metric"><strong id="accToCollect">—</strong><span>pendent de cobrar</span></div>
+          <div class="card metric"><strong id="accToPay">—</strong><span>pendent de pagar</span></div>
+          <div class="card metric"><strong id="accDrafts">—</strong><span>esborranys sense validar</span></div>
+        </div>
+        <div class="card" style="margin-top:16px;"><h3>Mes a mes</h3><div id="accMonths"></div></div>
+        <div class="card" style="margin-top:16px;"><h3>Pendents de cobrar i pagar</h3><div id="accPending"></div></div>
+      </section>
+
       <section id="expenses" class="section">
         <div class="grid two">
           <div class="card">
@@ -672,6 +712,7 @@ Inventari real:
       invoices: ['Factures', 'Creació de factures esborrany a Odoo.'],
       quotes: ['Pressupostos', 'Creació de pressupostos estructurats per enviar o revisar.'],
       recurring: ['Factures recurrents', 'Automatització de comunitats i manteniments mensuals.'],
+      accounting: ['Ingressos i despeses', 'Control comptable en directe des d\'Odoo: ingressos, despeses, IVA i pendents de cobrar o pagar.'],
       expenses: ['Tiquets i despeses', 'Digitalització de compres, tiquets i factures de proveïdor.'],
       materials: ['Materials', 'Control de productes, materials i preus habituals.'],
       settings: ['Configuració', "Configuració local de la pàgina. Les claus sensibles no han d'anar aquí."],
@@ -696,6 +737,7 @@ Inventari real:
     });
 
     function go(section) {
+      if (section === 'accounting') setTimeout(loadAccounting, 0);
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.section === section));
       document.getElementById(section).classList.add('active');
@@ -880,7 +922,7 @@ Inventari real:
           </div>
           <div class="rec-details">
             <span>📅 Dia ${r.invoice_day} · ${freqText}</span>
-            <span>📋 ${linesText}</span>
+            <span>📋 ${linesText}${r.lines && r.lines.length ? ': ' + r.lines.map(l => escapeHtml(l.concept || '')).join(', ') : ''}</span>
             <span>💶 Base: ${base} € · Total: <strong>${total} €</strong> (${r.vat}% IVA)</span>
             <span>🗓️ Inici: ${r.start_date || '—'}</span>
           </div>
@@ -1045,17 +1087,163 @@ Inventari real:
       });
     }
 
+    // Productes d'Odoo per al desplegable de les línies
+    let productsCache = null;
+    async function loadProducts() {
+      if (productsCache) return productsCache;
+      try {
+        const res = await fetch('/.netlify/functions/productes');
+        const data = await res.json();
+        productsCache = data.ok ? data.productes : [];
+      } catch (e) { productsCache = []; log("No s'han pogut carregar els productes: " + e.message); }
+      return productsCache;
+    }
+
+    function uomShort(uom) {
+      const n = (Array.isArray(uom) ? uom[1] : uom || '').toLowerCase();
+      if (n.startsWith('unit')) return 'ud';
+      if (n.startsWith('hor') || n === 'h') return 'h';
+      if (n.startsWith('mes')) return 'mes';
+      return n || 'ud';
+    }
+
+    async function showProductDropdown(input) {
+      const dd = input.parentElement.querySelector('.prod-dd');
+      const q = input.value.trim().toLowerCase();
+      const list = await loadProducts();
+      const matches = list.filter(p => !q || p.name.toLowerCase().includes(q)).slice(0, 10);
+      if (matches.length === 0) { dd.style.display = 'none'; return; }
+      dd.innerHTML = '';
+      matches.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'prod-opt';
+        row.innerHTML = '<span>' + escapeHtml(p.name) + '</span><span class="prod-price">' + Number(p.list_price || 0).toFixed(2) + ' €</span>';
+        row.addEventListener('mousedown', ev => {
+          ev.preventDefault();
+          const item = input.closest('.line-item');
+          input.value = p.name;
+          item.querySelector('.li-price').value = Number(p.list_price || 0);
+          item.querySelector('.li-unit').value = uomShort(p.uom_id);
+          dd.style.display = 'none';
+        });
+        dd.appendChild(row);
+      });
+      dd.style.display = 'block';
+    }
+
+    // ===== Control d'ingressos i despeses (dades d'Odoo) =====
+    let accMoves = [];
+    const MONTHS_CA = ['Gen', 'Feb', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Des'];
+    const eur = n => (Number(n) || 0).toLocaleString('ca-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+
+    function initAccountingYears() {
+      const sel = document.getElementById('accYear');
+      if (sel.options.length) return;
+      const y = new Date().getFullYear();
+      for (let i = y; i >= y - 4; i--) sel.add(new Option(String(i), String(i)));
+    }
+
+    async function loadAccounting() {
+      initAccountingYears();
+      const year = document.getElementById('accYear').value;
+      const status = document.getElementById('accStatus');
+      status.textContent = "Carregant dades d'Odoo...";
+      try {
+        const res = await fetch('/.netlify/functions/comptabilitat?year=' + year);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Error desconegut');
+        accMoves = data.moves;
+        status.textContent = accMoves.length + " moviments carregats d'Odoo (" + year + ').';
+        renderAccounting();
+      } catch (e) {
+        status.textContent = "No s'han pogut carregar les dades: " + e.message;
+      }
+    }
+
+    function accInPeriod(m) {
+      const q = Number(document.getElementById('accPeriod').value);
+      if (!q) return true;
+      const mon = Number(String(m.invoice_date).slice(5, 7));
+      return Math.ceil(mon / 3) === q;
+    }
+
+    function accSign(m) { return m.move_type.endsWith('refund') ? -1 : 1; }
+
+    function renderAccounting() {
+      const posted = accMoves.filter(m => m.state === 'posted' && accInPeriod(m));
+      const drafts = accMoves.filter(m => m.state === 'draft' && accInPeriod(m));
+      const sum = (arr, f) => arr.reduce((t, m) => t + accSign(m) * (Number(m[f]) || 0), 0);
+      const out = posted.filter(m => m.move_type.startsWith('out_'));
+      const inn = posted.filter(m => m.move_type.startsWith('in_'));
+      const income = sum(out, 'amount_untaxed'), expense = sum(inn, 'amount_untaxed');
+      const vatOut = sum(out, 'amount_tax'), vatIn = sum(inn, 'amount_tax');
+      const set = (id, v, neg) => { const el = document.getElementById(id); el.textContent = v; el.classList.toggle('acc-neg', !!neg); };
+      set('accIncome', eur(income)); set('accExpense', eur(expense));
+      set('accResult', eur(income - expense), income - expense < 0);
+      set('accVatOut', eur(vatOut)); set('accVatIn', eur(vatIn));
+      set('accVatNet', eur(vatOut - vatIn), vatOut - vatIn < 0);
+      const toCollect = out.reduce((t, m) => t + accSign(m) * (Number(m.amount_residual) || 0), 0);
+      const toPay = inn.reduce((t, m) => t + accSign(m) * (Number(m.amount_residual) || 0), 0);
+      set('accToCollect', eur(toCollect)); set('accToPay', eur(toPay));
+      set('accDrafts', String(drafts.length));
+
+      // Mes a mes
+      const rows = MONTHS_CA.map((name, i) => {
+        const mm = posted.filter(m => Number(String(m.invoice_date).slice(5, 7)) === i + 1);
+        const inc = sum(mm.filter(m => m.move_type.startsWith('out_')), 'amount_untaxed');
+        const exp = sum(mm.filter(m => m.move_type.startsWith('in_')), 'amount_untaxed');
+        if (!mm.length) return '';
+        const res = inc - exp;
+        return '<tr><td>' + name + '</td><td>' + eur(inc) + '</td><td>' + eur(exp) + '</td><td class="' + (res < 0 ? 'acc-neg' : '') + '">' + eur(res) + '</td></tr>';
+      }).join('');
+      document.getElementById('accMonths').innerHTML = rows
+        ? '<table class="acc-table"><tr><th>Mes</th><th>Ingressos</th><th>Despeses</th><th>Resultat</th></tr>' + rows + '</table>'
+        : '<p class="help">No hi ha moviments validats en aquest període.</p>';
+
+      // Pendents
+      const today = new Date().toISOString().slice(0, 10);
+      const pending = posted.filter(m => (Number(m.amount_residual) || 0) > 0.005)
+        .sort((a, b) => String(a.invoice_date_due || '').localeCompare(String(b.invoice_date_due || '')));
+      document.getElementById('accPending').innerHTML = pending.length
+        ? '<table class="acc-table"><tr><th>Document</th><th>Tipus</th><th>Venciment</th><th>Pendent</th></tr>' + pending.map(m => {
+            const late = m.invoice_date_due && m.invoice_date_due < today;
+            const who = m.partner_id ? m.partner_id[1] : '';
+            return '<tr><td>' + escapeHtml(m.name + ' · ' + who) + '</td><td>' + (m.move_type.startsWith('out_') ? 'Cobrar' : 'Pagar') +
+              '</td><td class="' + (late ? 'acc-late' : '') + '">' + escapeHtml(m.invoice_date_due || '—') + (late ? ' (vençut)' : '') +
+              '</td><td>' + eur(m.amount_residual) + '</td></tr>';
+          }).join('') + '</table>'
+        : '<p class="help">Tot cobrat i pagat en aquest període.</p>';
+    }
+
+    function exportAccountingCsv() {
+      if (!accMoves.length) return toast('Sense dades', 'Primer carrega les dades.');
+      const rows = [['Data', 'Document', 'Tipus', 'Tercer', 'Base', 'IVA', 'Total', 'Pendent', 'Estat']];
+      accMoves.filter(accInPeriod).forEach(m => {
+        const s = accSign(m);
+        rows.push([m.invoice_date, m.name, m.move_type, m.partner_id ? m.partner_id[1] : '', s * m.amount_untaxed, s * m.amount_tax, s * m.amount_total, s * m.amount_residual, m.state]);
+      });
+      const csv = '\ufeff' + rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(';')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'naturvil-comptabilitat-' + document.getElementById('accYear').value + '.csv';
+      a.click();
+    }
+
     function addLine(containerId, preset = {}) {
       const container = document.getElementById(containerId);
       const div = document.createElement('div');
       div.className = 'line-item';
       div.innerHTML = `
-        <div><label>Concepte</label><input class="li-concept" value="${escapeHtml(preset.concept || '')}" placeholder="Mà d'obra, transport, material..." /></div>
+        <div style="position:relative;"><label>Concepte</label><input class="li-concept" autocomplete="off" value="${escapeHtml(preset.concept || '')}" placeholder="Escriu per cercar un producte o escriu lliurement" /><div class="prod-dd"></div></div>
         <div><label>Quant.</label><input class="li-qty" type="number" step="0.01" value="${preset.qty || 1}" /></div>
         <div><label>Unitat</label><input class="li-unit" value="${escapeHtml(preset.unit || 'ud')}" /></div>
         <div><label>Preu</label><input class="li-price" type="number" step="0.01" value="${preset.price || 0}" /></div>
         <button class="btn danger" type="button" onclick="this.closest('.line-item').remove()">×</button>
       `;
+      const inp = div.querySelector('.li-concept');
+      inp.addEventListener('focus', () => showProductDropdown(inp));
+      inp.addEventListener('input', () => showProductDropdown(inp));
+      inp.addEventListener('blur', () => setTimeout(() => { div.querySelector('.prod-dd').style.display = 'none'; }, 150));
       container.appendChild(div);
     }
 
